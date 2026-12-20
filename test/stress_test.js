@@ -262,6 +262,15 @@ async function main() {
       assert.strictEqual((await req('GET', '/api/dashboard')).status, 401);
     });
 
+    await test('Unknown scanner probe paths return 401 without spamming WARN in server.log', async () => {
+      assert.strictEqual((await req('GET', '/robots.txt')).status, 401);
+      assert.strictEqual((await req('GET', '/licensor.js')).status, 401);
+      const logText = fs.readFileSync(path.join(LOG_DIR, 'server.log'), 'utf8');
+      assert(logText.includes('[WARN] 401 Unauthorized POST /mcp'), 'Expected WARN log for unauthorized /mcp');
+      assert(!logText.includes('/robots.txt'), 'Unexpected server.log entry for /robots.txt scanner probe');
+      assert(!logText.includes('/licensor.js'), 'Unexpected server.log entry for /licensor.js scanner probe');
+    });
+
     await test('Browser hardening blocks PNA, invalid Host, and cross-site loopback POST', async () => {
       assert.strictEqual((await req('OPTIONS', '/mcp', { headers: { 'Access-Control-Request-Private-Network': 'true' } })).status, 403);
       assert.strictEqual((await req('GET', '/health', { headers: { Host: 'evil.example.com' } })).status, 403);

@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.0.3] — 2026-12-21
+
+Patch release fixing multi-hop Chromium OAuth consent redirects (Gemini Web) and eliminating spurious `401 Unauthorized` warning spam in `logs/server.log` from browser `/favicon.ico` requests and external Tailscale Funnel scanner probes.
+
+### Fixed
+- **Multi-hop OAuth consent `form-action` CSP in Chromium (`server.js`, `test/stress_test.js` — PR #4 by @Stiggimy, fixes #3):** Updated the `/oauth/authorize` consent page `Content-Security-Policy` to `form-action 'self' ${redirectOrigin} https:` so multi-hop OAuth callbacks (such as Gemini Web's `oauth-redirect.googleusercontent.com` -> `gemini.google.com`) succeed without Chromium blocking downstream redirects, while keeping server-side `validRedirectUri()` validation, `default-src 'none'`, and `frame-ancestors 'none'` intact.
+- **`204 No Content` for `/favicon.ico` (`server.js`, `test/stress_test.js` — PR #6 by @Stiggimy, addresses #5):** Handled `GET` and `HEAD /favicon.ico` right after `OPTIONS` with `204 No Content` so visiting the local dashboard no longer logs spurious `[WARN] 401 Unauthorized GET /favicon.ico` entries.
+- **Route-aware `401` logging for external scanner/bot probes (`server.js`, `test/stress_test.js` — closes #5):** Scoped `[WARN] 401 Unauthorized` logging strictly to protected MCP/OAuth routes (`/mcp`, `/sse`, `/messages`, `/call`, `/oauth/*`). Unknown scanner paths (e.g. `/robots.txt`, `/licensor.js`, `/assets/js/auth.js`) still return `401 Unauthorized` without spamming `server.log` unless `FXCKMCP_DEBUG=1` is set (which logs them at `DEBUG`).
+  - Huge thanks to **@Stiggimy** (Manuel Pazzaglini) for diagnosing and fixing both the multi-hop Gemini Web OAuth CSP issue (#3, PR #4) and the `/favicon.ico` + Funnel scanner log noise (#5, PR #6), and to **@Mofi317** for clarifying the Chrome/Brave v2.0.1 vs v2.0.2 redirect behavior on #3.
+
+---
+
 ## [2.0.2] — 2026-12-17
 
 Patch release fixing Chrome/Chromium Content Security Policy (`form-action`) blocking OAuth consent redirects when connecting Claude Web, ChatGPT, and other browser MCP clients.

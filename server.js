@@ -41,7 +41,7 @@ const { detectImageMime, readDocx, writeDocx, editDocxText, readSpreadsheet, wri
 const { checkCommandSafety, createApprovalManager, createToolHistory } = require('./lib/safety');
 const { MCP_APP_MIME, APP_RESOURCES, renderAppHtml } = require('./lib/mcp-apps');
 
-let VERSION = '2.0.2';
+let VERSION = '2.0.3';
 try {
   VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version || VERSION;
 } catch {}
@@ -2131,6 +2131,10 @@ const PUBLIC_PATHS = new Set([
 function isPublicPath(p) {
   return PUBLIC_PATHS.has(p) || p.startsWith('/.well-known/oauth-protected-resource/');
 }
+const PROTECTED_LOG_PATHS = new Set(['/mcp', '/sse', '/messages', '/call']);
+function isProtectedLogPath(p) {
+  return PROTECTED_LOG_PATHS.has(p) || p.startsWith('/oauth/');
+}
 function bearerOf(req, url) {
   const header = req.headers.authorization || '';
   return header.startsWith('Bearer ') ? header.slice(7)
@@ -2388,7 +2392,11 @@ const server = http.createServer(async (req, res) => {
         const base = publicUrl || `http://${req.headers.host || '127.0.0.1:' + PORT}`;
         res.setHeader('WWW-Authenticate', `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource"`);
       }
-      logEvent('WARN', `401 Unauthorized ${req.method} ${url.pathname} host=${req.headers.host}`);
+      if (isProtectedLogPath(url.pathname)) {
+        logEvent('WARN', `401 Unauthorized ${req.method} ${url.pathname} host=${req.headers.host}`);
+      } else if (process.env.FXCKMCP_DEBUG === '1') {
+        logEvent('DEBUG', `401 Unauthorized ${req.method} ${url.pathname} host=${req.headers.host}`);
+      }
       return sendJson(res, 401, { error: 'Unauthorized' });
     }
 
