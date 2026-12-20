@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [2.0.4] — 2026-12-21
+
+Dashboard UX overhaul making setup cleaner and more approachable for first-time users, with an always-visible **Owner Server Token** and one-click copy.
+
+### Added
+- **Always-visible Owner Server Token with one-click copy (`dashboard.js`, `server.js`):** Exposed `token` on the loopback-only `GET /api/dashboard` endpoint (still strictly protected by the per-process `x-fxckmcp-admin` secret and loopback host/proxy guards) and added a dedicated, always-visible **Owner Server Token** card right beneath the MCP Endpoint URL with a one-click **Copy Token** button (plus a clipboard fallback) so approving OAuth 2.1 consent screens or configuring Bearer auth never requires hunting through terminal logs.
+- **Global Pending Command Approval banner (`dashboard.js`):** When a catastrophic shell command is blocked and awaiting approval, an alert banner now appears across all dashboard views so you can Approve or Deny without switching tabs.
+
+### Changed
+- **Clutter-free tabbed dashboard UI (`dashboard.js`):** Reorganized the loopback web dashboard into 4 focused workspace views — **Setup & Safety**, **Activity**, **Tools**, and **Diagnostics** — so beginners land on a calm, focused 2-column setup screen instead of a long wall of metrics and tool cards.
+- **Beginner-friendly controls (`dashboard.js`):** Simplified the header status bar, tightened the 3-step setup strip, moved **Active Project Folder** to the top of the right-hand card above 3 plain-English **Safety Mode** cards (**Safe Read-Only**, **Jailed Coding**, **Full PC Mode**), and tucked individual fine-tuning checkboxes into a collapsible **Advanced permissions & fine-tuning** drawer while keeping all existing controls, APIs, strict nonce CSP, and zero-dependency architecture intact.
+
+---
+
 ## [2.0.3] — 2026-12-21
 
 Patch release fixing multi-hop Chromium OAuth consent redirects (Gemini Web) and eliminating spurious `401 Unauthorized` warning spam in `logs/server.log` from browser `/favicon.ico` requests and external Tailscale Funnel scanner probes.

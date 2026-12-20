@@ -41,7 +41,7 @@ const { detectImageMime, readDocx, writeDocx, editDocxText, readSpreadsheet, wri
 const { checkCommandSafety, createApprovalManager, createToolHistory } = require('./lib/safety');
 const { MCP_APP_MIME, APP_RESOURCES, renderAppHtml } = require('./lib/mcp-apps');
 
-let VERSION = '2.0.3';
+let VERSION = '2.0.4';
 try {
   VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version || VERSION;
 } catch {}
@@ -2197,6 +2197,7 @@ function dashboardData() {
     metrics: getMetrics(),
     autostartInstalled: isAutostartInstalled(),
     jobs: [...jobs.values()].map((j) => ({ id: j.id, command: j.command, status: j.status, startedAt: j.startedAt })),
+    token: TOKEN,
     publicUrl: publicUrl || null,
     tunnelMode,
     tunnelError: tunnelError || null,

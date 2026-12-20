@@ -2,7 +2,8 @@
 /*
  * FxckMcp — Embedded Dark-Mode Web Dashboard
  * Zero dependencies. Served only on loopback (127.0.0.1 / localhost).
- * Strict nonce-based CSP, zero inline event handlers, masked bearer token, ARIA accessible.
+ * Strict nonce-based CSP, zero inline event handlers, always-visible Owner Server Token with copy,
+ * clean tabbed workspace for beginners, ARIA accessible.
  */
 
 const DASHBOARD_HTML = `<!DOCTYPE html>
@@ -10,15 +11,15 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FxckMcp — Local PC Bridge for Web AI</title>
+<title>FxckMcp — Local PC Bridge for AI</title>
 <style nonce="__FXCKMCP_NONCE__">
   :root {
-    --bg: #080b12;
-    --surface: #101522;
-    --surface-2: #161d2f;
-    --surface-3: #1c243a;
-    --border: #242e47;
-    --border-hi: #39476b;
+    --bg: #090d16;
+    --surface: #111726;
+    --surface-2: #171f33;
+    --surface-3: #1e2842;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hi: rgba(148, 163, 184, 0.30);
     --text: #f1f5ff;
     --text-2: #cbd5e1;
     --muted: #8b98b8;
@@ -35,136 +36,181 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   body {
     margin: 0; padding: 0;
     background:
-      radial-gradient(1200px 620px at 12% -10%, rgba(124,92,255,0.16), transparent 60%),
-      radial-gradient(960px 520px at 92% -12%, rgba(34,211,238,0.11), transparent 55%),
+      radial-gradient(1000px 540px at 10% -12%, rgba(124,92,255,0.14), transparent 60%),
+      radial-gradient(860px 480px at 92% -14%, rgba(34,211,238,0.10), transparent 55%),
       var(--bg);
     color: var(--text);
     font-family: var(--sans);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 72px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 64px; }
+  .sr-copy-tmp { position: fixed; left: -9999px; top: 0; opacity: 0; }
 
   /* Header */
   header {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 16px; margin-bottom: 16px; padding-bottom: 16px;
+    gap: 14px; margin-bottom: 16px; padding-bottom: 16px;
     border-bottom: 1px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
   .logo {
-    width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #060912;
-    box-shadow: 0 0 26px rgba(124,92,255,0.38);
+    display: grid; place-items: center; font-weight: 900; font-size: 17px; color: #060912;
+    box-shadow: 0 0 24px rgba(124,92,255,0.34);
   }
-  .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 19px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .brand .ver {
-    font-size: 11.5px; font-weight: 700; font-family: var(--mono);
+    font-size: 11px; font-weight: 700; font-family: var(--mono);
     padding: 2px 7px; border-radius: 999px;
-    background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);
+    background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.32);
   }
   .brand .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
   .status-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
     white-space: nowrap;
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex-shrink: 0; }
   .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
   .dot.danger { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
-  /* Quick section nav */
-  .quick-nav {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-    margin-bottom: 18px;
-  }
-  .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
-  .nav-link {
-    text-decoration: none; font-size: 12px; font-weight: 600; color: var(--muted);
-    padding: 6px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
-    transition: all 0.14s ease;
-  }
-  .nav-link:hover { color: var(--text); border-color: var(--accent); background: var(--surface-2); }
-  .nav-meta { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
-
-  /* 3-Step Beginner Progress Strip */
+  /* Compact 3-Step Setup Bar */
   .stepper {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;
   }
   .step-card {
-    display: flex; align-items: flex-start; gap: 11px;
-    padding: 12px 14px; border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 13px; border-radius: 11px;
     background: var(--surface); border: 1px solid var(--border);
   }
-  .step-card.done { border-color: rgba(16,185,129,0.45); background: linear-gradient(180deg, rgba(16,185,129,0.08), var(--surface)); }
-  .step-card.pending { border-color: rgba(245,158,11,0.45); background: linear-gradient(180deg, rgba(245,158,11,0.07), var(--surface)); }
+  .step-card.done { border-color: rgba(16,185,129,0.38); background: linear-gradient(180deg, rgba(16,185,129,0.07), var(--surface)); }
+  .step-card.pending { border-color: rgba(245,158,11,0.38); background: linear-gradient(180deg, rgba(245,158,11,0.06), var(--surface)); }
   .step-num {
     width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
-    display: grid; place-items: center; font-size: 12px; font-weight: 800; font-family: var(--mono);
+    display: grid; place-items: center; font-size: 11.5px; font-weight: 800; font-family: var(--mono);
     background: var(--surface-2); border: 1px solid var(--border-hi); color: var(--text);
   }
-  .step-card.done .step-num { background: rgba(16,185,129,0.2); border-color: var(--green); color: #6ee7b7; }
-  .step-card.pending .step-num { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fde68a; }
-  .step-title { font-size: 13px; font-weight: 700; color: var(--text); }
-  .step-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .step-card.done .step-num { background: rgba(16,185,129,0.18); border-color: var(--green); color: #6ee7b7; }
+  .step-card.pending .step-num { background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fde68a; }
+  .step-title { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.25; }
+  .step-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+  /* Workspace View Switcher */
+  .view-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 18px;
+  }
+  .view-tabs {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+    border-radius: 11px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .view-tab {
+    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .view-tab:hover { color: var(--text); background: var(--surface-2); border-color: transparent; }
+  .view-tab.active {
+    background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(34,211,238,0.12));
+    color: var(--text); border-color: rgba(124,92,255,0.45);
+  }
+  .tab-count {
+    font-size: 10.5px; font-family: var(--mono); font-weight: 700;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(148,163,184,0.14); color: var(--text-2);
+  }
+  .view-tab.active .tab-count { background: rgba(124,92,255,0.28); color: #ddd6fe; }
+  .view-meta { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+  .view-panel[hidden] { display: none; }
+
+  /* Global Pending Approval Alert */
+  .approval-alert {
+    margin-bottom: 16px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(245,158,11,0.10); border: 1px solid rgba(245,158,11,0.45);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .approval-alert[hidden] { display: none; }
+  .approval-alert-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13px; font-weight: 700; color: #fde68a;
+  }
 
   /* Layout Grids */
-  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
-  .grid-2 > *, .grid-3 > *, .grid-4 > *, .stepper > * { min-width: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
   .grid-2.equal { grid-template-columns: 1fr 1fr; }
-  .grid-2.mb-0 { margin-bottom: 0; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  .stack-gap { margin-bottom: 18px; }
+  .grid-2 > *, .grid-4 > *, .stepper > * { min-width: 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
 
   /* Cards */
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.32); min-width: 0;
+    padding: 20px 22px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); min-width: 0;
   }
   .card-head {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .card-head.compact { margin-bottom: 8px; }
   .card-head h2 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
-  .card-sub { font-size: 12.5px; color: var(--muted); margin: -8px 0 14px; }
+  .card-sub { font-size: 12.5px; color: var(--muted); margin: -6px 0 16px; }
+  .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+
   .badge {
-    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
-    background: rgba(124,92,255,0.16); color: #c4b5fd; border: 1px solid rgba(124,92,255,0.35);
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: rgba(124,92,255,0.16); color: #c4b5fd; border: 1px solid rgba(124,92,255,0.34);
     white-space: nowrap;
   }
-  .badge.green { background: rgba(16,185,129,0.15); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
-  .badge.amber { background: rgba(245,158,11,0.15); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
-  .badge.red { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
-  .badge.cyan { background: rgba(34,211,238,0.14); color: #67e8f9; border-color: rgba(34,211,238,0.35); }
+  .badge.green { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.34); }
+  .badge.amber { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.34); }
+  .badge.red { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.34); }
+  .badge.cyan { background: rgba(34,211,238,0.14); color: #67e8f9; border-color: rgba(34,211,238,0.34); }
 
-  /* URL & Copy Boxes */
-  .url-label-row {
+  /* URL & Always-Visible Token Boxes */
+  .field-head {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 6px; font-size: 12px; color: var(--muted); font-weight: 600;
+    margin-bottom: 6px; font-size: 12px; color: var(--text-2); font-weight: 600;
   }
+  .field-hint { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.4; }
   .url-box {
     display: flex; gap: 8px; align-items: center;
     background: var(--bg); border: 1px solid var(--border-hi); border-radius: 10px;
-    padding: 9px 11px; margin-bottom: 10px;
+    padding: 9px 11px;
   }
   .url-box code {
     flex: 1; min-width: 0; font-family: var(--mono); font-size: 12.5px; color: var(--accent-2);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  .token-card {
+    margin-top: 14px; padding: 12px 13px; border-radius: 11px;
+    background: linear-gradient(180deg, rgba(124,92,255,0.09), rgba(9,13,22,0.85));
+    border: 1px solid rgba(124,92,255,0.36);
+  }
+  .token-box {
+    display: flex; gap: 8px; align-items: center;
+    background: var(--bg); border: 1px solid rgba(124,92,255,0.32); border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .token-box code {
+    flex: 1; min-width: 0; font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+    color: #c4b5fd; word-break: break-all; user-select: all;
+  }
+  .token-pill {
+    font-size: 10.5px; font-weight: 600; color: #a5b4fc;
+    background: rgba(124,92,255,0.14); border: 1px solid rgba(124,92,255,0.3);
+    padding: 2px 7px; border-radius: 999px;
+  }
+
   .alt-urls {
     display: grid; grid-template-columns: 1fr; gap: 7px;
-    margin: 0 0 14px; padding: 10px 12px; border-radius: 10px;
-    background: rgba(8,11,18,0.75); border: 1px solid var(--border);
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(9,13,22,0.75); border: 1px solid var(--border);
   }
   .alt-urls[hidden] { display: none; }
-  .alt-row {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  }
+  .alt-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .alt-tag {
     font-size: 10.5px; font-weight: 700; font-family: var(--mono); text-transform: uppercase;
     min-width: 96px; color: var(--muted);
@@ -183,30 +229,31 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     white-space: nowrap;
   }
   button:hover { border-color: var(--accent); background: var(--surface-3); }
-  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
   button.primary {
     background: linear-gradient(135deg, var(--accent), #5b3df5);
     border-color: transparent; color: #fff;
   }
-  button.primary:hover { filter: brightness(1.1); }
+  button.primary:hover { filter: brightness(1.08); }
   button.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
   button.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
   button.ghost:hover { color: var(--text); border-color: var(--border-hi); background: var(--surface-2); }
-  button.danger { border-color: rgba(239,68,68,0.5); color: #fca5a5; background: rgba(239,68,68,0.10); }
+  button.danger { border-color: rgba(239,68,68,0.45); color: #fca5a5; background: rgba(239,68,68,0.10); }
   button.danger:hover { background: rgba(239,68,68,0.20); }
-  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button:disabled { opacity: 0.52; cursor: not-allowed; }
 
-  /* Tabs & Connector Guides */
+  /* AI Client Guide Tabs */
   .tabs {
-    display: flex; flex-wrap: wrap; gap: 6px;
+    display: flex; flex-wrap: wrap; gap: 5px;
     margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
   }
   .tab {
-    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
     background: transparent; border: 1px solid transparent; color: var(--muted);
   }
+  .tab:hover { color: var(--text); background: var(--surface-2); border-color: transparent; }
   .tab.active {
-    background: rgba(124,92,255,0.18); color: var(--text); border-color: rgba(124,92,255,0.5);
+    background: rgba(124,92,255,0.18); color: var(--text); border-color: rgba(124,92,255,0.45);
   }
   .tab-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
   .tab-dot.claude { background: #fb923c; }
@@ -218,8 +265,8 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     font-size: 12px; color: var(--muted); margin: 0 0 10px;
     padding: 8px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
   }
-  .steps { margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-2); }
-  .steps li { margin-bottom: 7px; }
+  .steps { margin: 0; padding-left: 19px; font-size: 12.8px; color: var(--text-2); }
+  .steps li { margin-bottom: 6px; }
   .steps code {
     font-family: var(--mono); font-size: 11.5px; background: var(--bg);
     padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); color: var(--accent-2);
@@ -238,52 +285,90 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     overflow-x: auto; white-space: pre-wrap; word-break: break-all;
   }
   .prompt-try {
-    margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding: 9px 12px; border-radius: 9px;
-    background: rgba(34,211,238,0.06); border: 1px dashed rgba(34,211,238,0.35);
+    background: rgba(34,211,238,0.06); border: 1px dashed rgba(34,211,238,0.32);
     font-size: 12px; color: var(--text-2);
   }
   .prompt-try strong { color: #67e8f9; }
   .warn-banner {
-    margin-bottom: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
-    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.45); color: #fde68a;
+    margin-bottom: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12px;
+    background: rgba(245,158,11,0.11); border: 1px solid rgba(245,158,11,0.40); color: #fde68a;
   }
   .warn-banner[hidden] { display: none; }
   .err-banner {
-    margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
-    background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #fecaca;
+    margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12px;
+    background: rgba(239,68,68,0.11); border: 1px solid rgba(239,68,68,0.40); color: #fecaca;
   }
   .err-banner[hidden] { display: none; }
 
   /* Tunnel Switcher */
-  .tunnel-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
   .tunnel-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .tunnel-btn {
     flex-direction: column; align-items: flex-start; text-align: left;
     padding: 10px 11px; gap: 3px; white-space: normal; width: 100%;
+    background: var(--bg); border-color: var(--border);
   }
   .tunnel-btn .t-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
   .tunnel-btn .t-sub { font-size: 11px; font-weight: 400; color: var(--muted); line-height: 1.3; }
-  .tunnel-btn.active { border-color: var(--accent-2); background: rgba(34,211,238,0.11); }
+  .tunnel-btn.active { border-color: var(--accent-2); background: rgba(34,211,238,0.10); }
   .tunnel-btn.active .t-title { color: #a5f3fc; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
   .hint.m0 { margin: 0; }
 
-  /* Security Presets & Toggles */
+  /* Folder Picker */
+  .folder-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .folder-row input {
+    flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 8px;
+    padding: 8px 11px; color: var(--text); font-family: var(--mono); font-size: 12.5px;
+  }
+  .recents { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    font-weight: 500;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+
+  /* Clean Safety Presets (Stacked for Instant Clarity) */
+  .preset-stack { display: flex; flex-direction: column; gap: 8px; }
   .preset {
-    text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--bg); display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    text-align: left; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 12px;
     width: 100%; white-space: normal;
   }
+  .preset-info { display: flex; flex-direction: column; gap: 2px; }
   .preset .p-title { font-size: 13px; font-weight: 700; color: var(--text); }
   .preset .p-desc { font-size: 11.5px; color: var(--muted); font-weight: 400; line-height: 1.35; }
+  .preset-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; flex-shrink: 0;
+    border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+  }
   .preset.active { border-color: var(--green); background: rgba(16,185,129,0.09); }
+  .preset.active .preset-tag { border-color: rgba(16,185,129,0.45); color: #6ee7b7; background: rgba(16,185,129,0.16); }
   .preset.active.warn { border-color: var(--amber); background: rgba(245,158,11,0.09); }
+  .preset.active.warn .preset-tag { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.16); }
   .preset.active.danger { border-color: var(--red); background: rgba(239,68,68,0.09); }
-  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .preset.active.danger .preset-tag { border-color: rgba(239,68,68,0.45); color: #fca5a5; background: rgba(239,68,68,0.16); }
+
+  /* Collapsible Advanced Toggles */
+  .adv-details {
+    margin-top: 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: rgba(9,13,22,0.55); overflow: hidden;
+  }
+  .adv-details summary {
+    cursor: pointer; list-style: none; padding: 10px 13px;
+    font-size: 12.5px; font-weight: 600; color: var(--text-2);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .adv-details summary::-webkit-details-marker { display: none; }
+  .adv-details summary::after { content: "+"; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+  .adv-details[open] summary::after { content: "-"; }
+  .adv-details[open] summary { border-bottom: 1px solid var(--border); }
+  .toggles { display: grid; grid-template-columns: 1fr; gap: 7px; padding: 10px 12px 12px; }
   .toggle {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 9px 11px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border);
+    padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
     cursor: pointer;
   }
   .toggle-txt { display: flex; flex-direction: column; gap: 1px; }
@@ -291,32 +376,16 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .toggle-help { font-size: 11px; color: var(--muted); line-height: 1.25; }
   .toggle input { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; flex-shrink: 0; }
 
-  /* Folder Picker */
-  .folder-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .field-label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-  .folder-row { display: flex; gap: 8px; margin-bottom: 10px; }
-  .folder-row input {
-    flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 11px; color: var(--text); font-family: var(--mono); font-size: 12.5px;
-  }
-  .recents { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip {
-    font-family: var(--mono); font-size: 11.5px; padding: 4px 9px; border-radius: 999px;
-    background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-    font-weight: 500;
-  }
-  .chip:hover { color: var(--text); border-color: var(--accent); }
-
   /* Stats & Tables */
   .stat-card {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 13px 15px;
   }
   .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
   .stat-val { font-size: 20px; font-weight: 800; margin-top: 3px; font-family: var(--mono); }
   .stat-val.sm { font-size: 15px; }
   .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .table-box {
-    max-height: 245px; overflow: auto; border: 1px solid var(--border);
+    max-height: 310px; overflow: auto; border: 1px solid var(--border);
     border-radius: 10px; background: var(--bg);
   }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -325,10 +394,10 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   td.mono { font-family: var(--mono); }
   .ok-tag { color: var(--green); font-weight: 700; }
   .err-tag { color: var(--red); font-weight: 700; }
-  .empty { color: var(--muted); font-size: 12.5px; padding: 14px 6px; text-align: center; }
+  .empty { color: var(--muted); font-size: 12.5px; padding: 16px 8px; text-align: center; }
   .jobs-box {
     border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
-    padding: 10px; min-height: 92px; margin-bottom: 12px;
+    padding: 10px; min-height: 78px; margin-bottom: 14px;
   }
   .job-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -339,7 +408,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-family: var(--mono); font-size: 12px;
   }
-  .sub-note { font-size: 12.5px; color: var(--muted); }
+  .sub-note { font-size: 12px; color: var(--muted); }
   .cmd-box {
     display: flex; align-items: center; gap: 8px; background: var(--bg);
     border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px;
@@ -347,9 +416,9 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .cmd-box code { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: #a5f3fc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Tools Catalog */
-  .tools-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .tools-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
   .tools-controls input {
-    flex: 1; min-width: 220px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    flex: 1; min-width: 220px; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 8px;
     padding: 8px 11px; color: var(--text); font-size: 12.5px;
   }
   .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -360,13 +429,13 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .filter-pill.active { background: rgba(124,92,255,0.18); color: var(--text); border-color: rgba(124,92,255,0.5); }
   .tools-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr));
-    gap: 8px; max-height: 300px; overflow: auto;
+    gap: 9px; max-height: 480px; overflow: auto;
   }
   .tool-item {
     background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
     padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
   }
-  .tool-item.blocked { opacity: 0.56; }
+  .tool-item.blocked { opacity: 0.55; }
   .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .tool-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
   .tool-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
@@ -378,11 +447,11 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 
   /* Diagnostics Grid */
   .diag-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 9px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 10px;
   }
   .diag-item {
     display: flex; align-items: flex-start; gap: 10px; min-width: 0;
-    padding: 10px 12px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border);
+    padding: 11px 13px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
   }
   .diag-status {
     font-size: 10px; font-weight: 800; font-family: var(--mono); text-transform: uppercase;
@@ -406,7 +475,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .toast.error { border-color: var(--red); background: #261419; color: #fecaca; }
   .toast.show { opacity: 1; }
 
-  @media (max-width: 960px) {
+  @media (max-width: 920px) {
     .grid-2, .grid-2.equal { grid-template-columns: 1fr; }
     .grid-4 { grid-template-columns: repeat(2, 1fr); }
     .stepper { grid-template-columns: 1fr; }
@@ -415,11 +484,10 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     .tunnel-row { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
-    .wrap { padding: 14px 12px 56px; }
-    .card { padding: 14px 14px; }
-    .grid-3, .toggles { grid-template-columns: 1fr; }
-    .url-box { flex-wrap: wrap; }
-    .url-box code { width: 100%; }
+    .wrap { padding: 14px 12px 52px; }
+    .card { padding: 15px 14px; }
+    .url-box, .token-box { flex-wrap: wrap; }
+    .url-box code, .token-box code { width: 100%; }
     .tools-controls input { min-width: 0; width: 100%; }
   }
 </style>
@@ -430,376 +498,425 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     <div class="brand">
       <div class="logo" aria-hidden="true">FX</div>
       <div>
-        <h1>FxckMcp <span id="ver" class="ver">v2.0.3</span></h1>
-        <div class="sub">Rust-Accelerated Local PC Bridge for Claude Web, ChatGPT, Gemini Web &amp; Local AI Clients &bull; Loopback-Only Control Plane</div>
+        <h1>FxckMcp <span id="ver" class="ver">v2.0.4</span></h1>
+        <div class="sub">Private local PC bridge for Claude, ChatGPT, Gemini &amp; local AI tools</div>
       </div>
     </div>
     <div class="status-pills">
       <span class="pill"><span id="statusDot" class="dot"></span><span id="statusText">Online</span></span>
-      <span class="pill" id="rustPill">Engine: Checking...</span>
       <span class="pill" id="modePill">Mode: Safe</span>
-      <span class="pill" id="uptimePill">Uptime: 0s</span>
-      <span class="pill" id="toolsPill">36 Tools</span>
+      <span class="pill" id="rustPill">Engine: Checking...</span>
     </div>
   </header>
 
-  <nav class="quick-nav" aria-label="Dashboard sections">
-    <div class="nav-links">
-      <a class="nav-link" href="#sec-connect">1. Connect AI</a>
-      <a class="nav-link" href="#sec-security">2. Security &amp; Folder</a>
-      <a class="nav-link" href="#sec-activity">3. Live Activity</a>
-      <a class="nav-link" href="#sec-tools">4. MCP Tools</a>
-      <a class="nav-link" href="#sec-diagnostics">5. Diagnostics</a>
-    </div>
-    <span class="nav-meta" id="runtimeMeta">127.0.0.1:9494 &bull; Zero npm Dependencies</span>
-  </nav>
-
-  <!-- Beginner 3-Step Setup Progress Strip -->
+  <!-- Compact 3-Step Getting Started Strip -->
   <section class="stepper" aria-label="Setup checklist">
     <div class="step-card done" id="step-1">
       <div class="step-num" id="step1Num">&#10003;</div>
       <div>
-        <div class="step-title">1. Local Server Running</div>
-        <div class="step-desc" id="step1Desc">FxckMcp is live on your PC (dashboard is private to 127.0.0.1).</div>
+        <div class="step-title">1. Server Running</div>
+        <div class="step-desc" id="step1Desc">Private to this PC (127.0.0.1).</div>
       </div>
     </div>
     <div class="step-card pending" id="step-2">
       <div class="step-num" id="step2Num">2</div>
       <div>
-        <div class="step-title">2. Secure HTTPS Tunnel</div>
-        <div class="step-desc" id="step2Desc">Turn on Tailscale Funnel (permanent URL) or Cloudflare Quick so web AIs can reach your PC.</div>
+        <div class="step-title">2. HTTPS Tunnel</div>
+        <div class="step-desc" id="step2Desc">Turn on Tailscale or Cloudflare for web AIs.</div>
       </div>
     </div>
     <div class="step-card" id="step-3">
       <div class="step-num" id="step3Num">3</div>
       <div>
-        <div class="step-title">3. Paste URL into Your AI</div>
-        <div class="step-desc" id="step3Desc">Copy the MCP URL below and paste it into Claude, ChatGPT, or Gemini Web / Stitch.</div>
+        <div class="step-title">3. Connect Your AI</div>
+        <div class="step-desc" id="step3Desc">Copy your MCP URL &amp; Owner Token below.</div>
       </div>
     </div>
   </section>
 
-  <div class="grid-2">
-    <!-- Section 1: Connect Your AI -->
-    <section class="card" id="sec-connect">
-      <div class="card-head">
-        <h2>1. Connect Your AI (One-Click Wizard)</h2>
-        <span class="badge cyan" id="tunnelBadge">Tunnel: Starting...</span>
-      </div>
-      <p class="card-sub">Copy your private MCP URL below, pick your AI tab, and follow the 4 numbered steps.</p>
+  <!-- Global Catastrophic Command Approval Banner (shown on any tab when needed) -->
+  <section class="approval-alert" id="globalApprovalBanner" role="alert" hidden>
+    <div class="approval-alert-head">
+      <span>Action Required: Blocked Command Awaiting Your Approval</span>
+      <span class="badge amber" id="globalApprovalCount">1 pending</span>
+    </div>
+    <div id="globalApprovalList"></div>
+  </section>
 
-      <div class="url-label-row">
-        <span>Primary MCP Endpoint URL (Token included &mdash; works with all Web AIs)</span>
-        <button type="button" class="sm ghost" id="btnToggleAltUrls" aria-expanded="false">More URLs (OAuth / SSE / Local)</button>
-      </div>
-      <div class="url-box">
-        <code id="mcpUrl">Waiting for tunnel URL...</code>
-        <button type="button" id="btnRevealUrl" aria-pressed="false">Reveal</button>
-        <button type="button" class="primary" id="btnCopyMcp">Copy MCP URL</button>
-      </div>
+  <!-- Clean Workspace View Switcher -->
+  <div class="view-bar">
+    <nav class="view-tabs" role="tablist" aria-label="Dashboard views">
+      <button type="button" class="view-tab active" role="tab" id="viewBtn-setup" aria-selected="true" aria-controls="view-setup" data-view="setup">Setup &amp; Safety</button>
+      <button type="button" class="view-tab" role="tab" id="viewBtn-activity" aria-selected="false" aria-controls="view-activity" data-view="activity">Activity <span class="tab-count" id="navCallsCount">0</span></button>
+      <button type="button" class="view-tab" role="tab" id="viewBtn-tools" aria-selected="false" aria-controls="view-tools" data-view="tools">Tools <span class="tab-count" id="toolsPill">36</span></button>
+      <button type="button" class="view-tab" role="tab" id="viewBtn-diagnostics" aria-selected="false" aria-controls="view-diagnostics" data-view="diagnostics">Diagnostics</button>
+    </nav>
+    <span class="view-meta" id="runtimeMeta">127.0.0.1:9494 &bull; Uptime 0s</span>
+  </div>
 
-      <div class="alt-urls" id="altUrlsBox" hidden>
-        <div class="alt-row">
-          <span class="alt-tag">OAuth 2.1 URL</span>
-          <code id="oauthUrl">Waiting for tunnel...</code>
-          <button type="button" class="sm" id="btnCopyOauth">Copy</button>
+  <!-- VIEW 1: Setup & Safety (Default Clutter-Free Landing View) -->
+  <div id="view-setup" class="view-panel" role="tabpanel" aria-labelledby="viewBtn-setup">
+    <div class="grid-2">
+      <!-- Left: Connect Your AI -->
+      <section class="card" id="sec-connect">
+        <div class="card-head">
+          <h2>Connect Your AI</h2>
+          <span class="badge cyan" id="tunnelBadge">Tunnel: Starting...</span>
         </div>
-        <div class="alt-row">
-          <span class="alt-tag">Legacy SSE</span>
-          <code id="sseUrl">Waiting for tunnel...</code>
-          <button type="button" class="sm" id="btnCopySse">Copy</button>
-        </div>
-        <div class="alt-row">
-          <span class="alt-tag">Localhost Only</span>
-          <code id="localMcpUrl">http://127.0.0.1:9494/mcp/...</code>
-          <button type="button" class="sm" id="btnCopyLocal">Copy</button>
-        </div>
-      </div>
+        <p class="card-sub">Copy your private URL or Owner Server Token below, then pick your AI app.</p>
 
-      <div class="tabs" role="tablist" aria-label="AI client setup instructions">
-        <button type="button" class="tab active" role="tab" id="tabBtn-claude" aria-selected="true" aria-controls="tab-claude" data-tab="claude"><span class="tab-dot claude"></span>Claude Web</button>
-        <button type="button" class="tab" role="tab" id="tabBtn-chatgpt" aria-selected="false" aria-controls="tab-chatgpt" data-tab="chatgpt"><span class="tab-dot chatgpt"></span>ChatGPT</button>
-        <button type="button" class="tab" role="tab" id="tabBtn-gemini" aria-selected="false" aria-controls="tab-gemini" data-tab="gemini"><span class="tab-dot gemini"></span>Gemini / CLI</button>
-        <button type="button" class="tab" role="tab" id="tabBtn-stdio" aria-selected="false" aria-controls="tab-stdio" data-tab="stdio"><span class="tab-dot funnel"></span>Local Stdio</button>
-        <button type="button" class="tab" role="tab" id="tabBtn-funnel" aria-selected="false" aria-controls="tab-funnel" data-tab="funnel"><span class="tab-dot funnel"></span>Tailscale Setup</button>
-      </div>
-
-      <!-- Claude Web & Desktop -->
-      <div id="tab-claude" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-claude">
-        <div class="warn-banner" id="warn-claude" hidden>
-          <strong>Localhost Only mode is active:</strong> Browser AIs like Claude Web cannot reach <code>127.0.0.1</code>. Click <strong>Tailscale Funnel</strong> (permanent) or <strong>Cloudflare Quick</strong> (instant trial) below first.
+        <!-- Primary MCP URL -->
+        <div class="field-head">
+          <span>MCP Endpoint URL</span>
+          <button type="button" class="sm ghost" id="btnToggleAltUrls" aria-expanded="false">Other URLs (OAuth / SSE / Local)</button>
         </div>
-        <div class="guide-note">Works with <strong>Claude Web</strong> (<code>claude.ai</code>) and <strong>Claude Desktop</strong> Custom Connectors over Streamable HTTP.</div>
-        <ol class="steps">
-          <li>Open <strong>claude.ai</strong> &rarr; click your profile &rarr; <strong>Settings</strong> &rarr; <strong>Connectors</strong> &rarr; <strong>Add custom connector</strong>.</li>
-          <li>Set <strong>Name</strong> to <code>FxckMcp</code> and paste the <strong>MCP URL</strong> copied above into the Remote MCP Server URL field.</li>
-          <li>Leave <strong>OAuth Client ID / Secret</strong> blank (your bearer token is already embedded in the URL) and click <strong>Add</strong>.</li>
-          <li>Open a new chat, make sure <code>FxckMcp</code> is toggled on in the tools menu, and send the test prompt below.</li>
-        </ol>
-      </div>
-
-      <!-- ChatGPT -->
-      <div id="tab-chatgpt" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-chatgpt" hidden>
-        <div class="warn-banner" id="warn-chatgpt" hidden>
-          <strong>Localhost Only mode is active:</strong> ChatGPT in your browser cannot reach <code>127.0.0.1</code>. Switch to <strong>Tailscale Funnel</strong> or <strong>Cloudflare Quick</strong> below first.
+        <div class="url-box">
+          <code id="mcpUrl">Waiting for tunnel URL...</code>
+          <button type="button" id="btnRevealUrl" aria-pressed="false">Reveal</button>
+          <button type="button" class="primary" id="btnCopyMcp">Copy URL</button>
         </div>
-        <div class="guide-note">Works with <strong>ChatGPT Web</strong> (<code>chatgpt.com</code>) Connectors / Apps using either Token-in-URL (easiest) or OAuth 2.1 + PKCE.</div>
-        <ol class="steps">
-          <li>Open <strong>chatgpt.com</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Apps &amp; Connectors</strong> (turn on <strong>Developer Mode</strong> under Advanced if prompted).</li>
-          <li>Click <strong>Create</strong> / <strong>Add MCP Server</strong>, name it <code>FxckMcp</code>, and paste the <strong>MCP URL</strong> above.</li>
-          <li>For <strong>Authentication</strong>: choose <strong>No Auth</strong> when using the Token-in-URL link above &mdash; or choose <strong>OAuth</strong> with the <em>OAuth 2.1 URL</em> (<code>/mcp</code>) and approve once with your owner token.</li>
-          <li>Enable <code>FxckMcp</code> in a chat and test it with the prompt below.</li>
-        </ol>
-      </div>
 
-      <!-- Gemini Web / Stitch / Antigravity / CLI -->
-      <div id="tab-gemini" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-gemini" hidden>
-        <div class="warn-banner" id="warn-gemini" hidden>
-          <strong>Note:</strong> Cloud hosts (<strong>Gemini Web / Stitch</strong>) need a public HTTPS tunnel (Tailscale Funnel or Cloudflare). Local tools (<strong>Gemini CLI / Antigravity</strong>) can use the Localhost URL directly.
-        </div>
-        <div class="guide-note">Built for <strong>Gemini Web / Stitch / Antigravity</strong> and <strong>Gemini CLI</strong>. Includes 91% gzip compression &amp; a 55s shell cap to beat 60s timeouts.</div>
-        <ol class="steps">
-          <li><strong>Gemini Web / Stitch:</strong> Open your workspace <strong>Integrations / MCP Connectors</strong> &rarr; <strong>Add MCP Server</strong>, paste the <strong>MCP URL</strong> above (Streamable HTTP <code>/mcp</code>), and save.</li>
-          <li><strong>Smooth tool chaining:</strong> If your host prompts or blocks write/shell tools by default, enable <strong>Auto-Approve Hints</strong> in Section 2 or allow write tools in your connector settings.</li>
-          <li><strong>Gemini CLI / Antigravity:</strong> Add the snippet below to <code>~/.gemini/settings.json</code> (works with Localhost Only or a tunnel).</li>
-        </ol>
-        <div class="snippet-box">
-          <div class="snippet-head">
-            <span>~/.gemini/settings.json snippet</span>
-            <button type="button" class="sm" id="btnCopyGeminiJson">Copy JSON</button>
+        <div class="alt-urls" id="altUrlsBox" hidden>
+          <div class="alt-row">
+            <span class="alt-tag">OAuth 2.1 URL</span>
+            <code id="oauthUrl">Waiting for tunnel...</code>
+            <button type="button" class="sm" id="btnCopyOauth">Copy</button>
           </div>
-          <pre id="geminiSnippet">{ "mcpServers": { "fxckmcp": { "httpUrl": "Waiting for URL..." } } }</pre>
-        </div>
-      </div>
-
-      <!-- Local Stdio Config (Claude Desktop / Cursor / Windsurf / VS Code) -->
-      <div id="tab-stdio" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-stdio" hidden>
-        <div class="guide-note"><strong>Zero-network Local Stdio mode</strong> for <strong>Claude Desktop</strong>, <strong>Cursor</strong>, <strong>Windsurf</strong>, and <strong>VS Code</strong>. Runs directly over stdin/stdout with Rust acceleration and Folder Jail enforced.</div>
-        <div class="snippet-box">
-          <div class="snippet-head">
-            <span>claude_desktop_config.json / mcp.json</span>
-            <button type="button" class="sm" id="btnCopyStdioJson">Copy Stdio JSON</button>
+          <div class="alt-row">
+            <span class="alt-tag">Legacy SSE</span>
+            <code id="sseUrl">Waiting for tunnel...</code>
+            <button type="button" class="sm" id="btnCopySse">Copy</button>
           </div>
-          <pre id="stdioSnippet">{ "mcpServers": { "fxckmcp": { "command": "node", "args": ["server.js", "--stdio"] } } }</pre>
+          <div class="alt-row">
+            <span class="alt-tag">Localhost Only</span>
+            <code id="localMcpUrl">Loading local URL...</code>
+            <button type="button" class="sm" id="btnCopyLocal">Copy</button>
+          </div>
         </div>
-      </div>
 
-      <!-- Tailscale Funnel Beginner Guide -->
-      <div id="tab-funnel" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-funnel" hidden>
-        <div class="guide-note"><strong>Why Tailscale Funnel?</strong> Web AIs run in the cloud and require an <code>https://</code> address. Tailscale Funnel gives your PC <strong>one permanent HTTPS URL forever</strong> (free personal plan, survives reboots, zero bot blocks).</div>
-        <ol class="steps">
-          <li>Install Tailscale from <code>tailscale.com/download</code> and sign in (Google, GitHub, or Microsoft).</li>
-          <li>Open <code>login.tailscale.com/admin/dns</code> and turn on <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong>.</li>
-          <li>Run this once in your terminal (click the link Tailscale prints if it asks to enable Funnel):</li>
-        </ol>
-        <div class="cmd-box">
-          <code id="funnelCmd">tailscale funnel --bg 9494</code>
-          <button type="button" class="sm" id="btnCopyFunnelCmd">Copy</button>
+        <!-- Always-Visible Owner Server Token -->
+        <div class="token-card" id="ownerTokenCard">
+          <div class="field-head">
+            <span>Owner Server Token</span>
+            <span class="token-pill">Always Visible</span>
+          </div>
+          <div class="token-box">
+            <code id="ownerToken">Loading owner server token...</code>
+            <button type="button" class="primary" id="btnCopyToken">Copy Token</button>
+          </div>
+          <p class="field-hint">Paste this whenever an OAuth approval screen asks for your <strong>Owner Server Token</strong>, or when setting up manual Bearer authentication.</p>
         </div>
-        <ol class="steps steps-mt" start="4">
-          <li>Click <strong>Tailscale Funnel</strong> below. Your permanent <code>https://&lt;pc&gt;.&lt;tailnet&gt;.ts.net/mcp/&lt;token&gt;</code> URL will appear at the top!</li>
-        </ol>
-      </div>
 
-      <div class="prompt-try">
-        <span><strong>First test prompt:</strong> &ldquo;List the files in my active project folder and summarize what this project does.&rdquo;</span>
-        <button type="button" class="sm" id="btnCopyPrompt">Copy Prompt</button>
-      </div>
-
-      <div class="tunnel-section">
-        <div class="url-label-row">
-          <span>Remote Tunnel Mode (How Web AIs Reach Your PC)</span>
+        <!-- Tunnel Switcher -->
+        <div class="section-block">
+          <div class="field-head">
+            <span>How Web AIs Reach Your PC</span>
+          </div>
+          <div class="tunnel-row">
+            <button type="button" class="tunnel-btn" id="tun-funnel" data-tunnel="funnel">
+              <span class="t-title">Tailscale Funnel</span>
+              <span class="t-sub">Best &bull; 1 permanent HTTPS URL</span>
+            </button>
+            <button type="button" class="tunnel-btn" id="tun-cloudflare" data-tunnel="cloudflare">
+              <span class="t-title">Cloudflare Quick</span>
+              <span class="t-sub">Fast trial &bull; New URL each start</span>
+            </button>
+            <button type="button" class="tunnel-btn" id="tun-none" data-tunnel="none">
+              <span class="t-title">Localhost Only</span>
+              <span class="t-sub">Offline &bull; Local CLI apps only</span>
+            </button>
+          </div>
+          <div class="err-banner" id="tunnelErr" role="alert" hidden></div>
         </div>
-        <div class="tunnel-row">
-          <button type="button" class="tunnel-btn" id="tun-funnel" data-tunnel="funnel">
-            <span class="t-title">Tailscale Funnel</span>
-            <span class="t-sub">Recommended &bull; 1 permanent HTTPS URL forever</span>
-          </button>
-          <button type="button" class="tunnel-btn" id="tun-cloudflare" data-tunnel="cloudflare">
-            <span class="t-title">Cloudflare Quick</span>
-            <span class="t-sub">Zero-account 10s trial &bull; New URL each restart</span>
-          </button>
-          <button type="button" class="tunnel-btn" id="tun-none" data-tunnel="none">
-            <span class="t-title">Localhost Only</span>
-            <span class="t-sub">Private to this PC &bull; For local CLI clients only</span>
-          </button>
+
+        <!-- Step-by-step AI Client Guide -->
+        <div class="section-block">
+          <div class="tabs" role="tablist" aria-label="AI client setup instructions">
+            <button type="button" class="tab active" role="tab" id="tabBtn-claude" aria-selected="true" aria-controls="tab-claude" data-tab="claude"><span class="tab-dot claude"></span>Claude Web</button>
+            <button type="button" class="tab" role="tab" id="tabBtn-chatgpt" aria-selected="false" aria-controls="tab-chatgpt" data-tab="chatgpt"><span class="tab-dot chatgpt"></span>ChatGPT</button>
+            <button type="button" class="tab" role="tab" id="tabBtn-gemini" aria-selected="false" aria-controls="tab-gemini" data-tab="gemini"><span class="tab-dot gemini"></span>Gemini / CLI</button>
+            <button type="button" class="tab" role="tab" id="tabBtn-stdio" aria-selected="false" aria-controls="tab-stdio" data-tab="stdio"><span class="tab-dot funnel"></span>Local Stdio</button>
+            <button type="button" class="tab" role="tab" id="tabBtn-funnel" aria-selected="false" aria-controls="tab-funnel" data-tab="funnel"><span class="tab-dot funnel"></span>Tailscale Help</button>
+          </div>
+
+          <!-- Claude Web & Desktop -->
+          <div id="tab-claude" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-claude">
+            <div class="warn-banner" id="warn-claude" hidden>
+              <strong>Localhost Only is active:</strong> Browser AIs cannot reach <code>127.0.0.1</code>. Pick <strong>Tailscale Funnel</strong> or <strong>Cloudflare Quick</strong> above first.
+            </div>
+            <ol class="steps">
+              <li>Open <strong>claude.ai</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Connectors</strong> &rarr; <strong>Add custom connector</strong>.</li>
+              <li>Name it <code>FxckMcp</code> and paste the <strong>MCP URL</strong> above into the server URL box.</li>
+              <li>Leave OAuth Client ID/Secret blank and click <strong>Add</strong> (if using the <em>OAuth 2.1 URL</em>, paste your <strong>Owner Server Token</strong> above on the approval screen).</li>
+              <li>Turn on <code>FxckMcp</code> in a chat and try the test prompt below.</li>
+            </ol>
+          </div>
+
+          <!-- ChatGPT -->
+          <div id="tab-chatgpt" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-chatgpt" hidden>
+            <div class="warn-banner" id="warn-chatgpt" hidden>
+              <strong>Localhost Only is active:</strong> ChatGPT in your browser cannot reach <code>127.0.0.1</code>. Pick <strong>Tailscale Funnel</strong> or <strong>Cloudflare Quick</strong> above first.
+            </div>
+            <ol class="steps">
+              <li>Open <strong>chatgpt.com</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Apps &amp; Connectors</strong> (turn on <strong>Developer Mode</strong> if asked).</li>
+              <li>Click <strong>Add MCP Server</strong>, name it <code>FxckMcp</code>, and paste the <strong>MCP URL</strong> above.</li>
+              <li>Pick <strong>No Auth</strong> for the URL above &mdash; or pick <strong>OAuth</strong> with the <em>OAuth 2.1 URL</em> (<code>/mcp</code>) and approve once using your <strong>Owner Server Token</strong> above.</li>
+              <li>Enable <code>FxckMcp</code> in a chat and try the test prompt below.</li>
+            </ol>
+          </div>
+
+          <!-- Gemini Web / Stitch / Antigravity / CLI -->
+          <div id="tab-gemini" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-gemini" hidden>
+            <div class="warn-banner" id="warn-gemini" hidden>
+              <strong>Heads up:</strong> Cloud apps (<strong>Gemini Web / Stitch</strong>) need Tailscale or Cloudflare above. Local tools (<strong>Gemini CLI / Antigravity</strong>) work with Localhost Only.
+            </div>
+            <ol class="steps">
+              <li><strong>Gemini Web / Stitch:</strong> Open <strong>MCP Connectors</strong> &rarr; <strong>Add MCP Server</strong>, paste the <strong>MCP URL</strong> above, and approve with your <strong>Owner Server Token</strong> if prompted.</li>
+              <li><strong>Smooth coding:</strong> If your host blocks file edits by default, open <em>Advanced permissions</em> on the right and enable <strong>Auto-Approve Hints</strong>.</li>
+              <li><strong>Gemini CLI / Antigravity:</strong> Paste this JSON into <code>~/.gemini/settings.json</code>:</li>
+            </ol>
+            <div class="snippet-box">
+              <div class="snippet-head">
+                <span>~/.gemini/settings.json</span>
+                <button type="button" class="sm" id="btnCopyGeminiJson">Copy JSON</button>
+              </div>
+              <pre id="geminiSnippet">{ "mcpServers": { "fxckmcp": { "httpUrl": "Waiting for URL..." } } }</pre>
+            </div>
+          </div>
+
+          <!-- Local Stdio Config -->
+          <div id="tab-stdio" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-stdio" hidden>
+            <div class="guide-note"><strong>Zero-network Local Stdio</strong> for Claude Desktop, Cursor, Windsurf, and VS Code &mdash; no tunnel or open ports needed.</div>
+            <div class="snippet-box">
+              <div class="snippet-head">
+                <span>claude_desktop_config.json / mcp.json</span>
+                <button type="button" class="sm" id="btnCopyStdioJson">Copy Stdio JSON</button>
+              </div>
+              <pre id="stdioSnippet">{ "mcpServers": { "fxckmcp": { "command": "node", "args": ["server.js", "--stdio"] } } }</pre>
+            </div>
+          </div>
+
+          <!-- Tailscale Funnel Beginner Guide -->
+          <div id="tab-funnel" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-funnel" hidden>
+            <div class="guide-note">Tailscale Funnel is free for personal use and gives your PC <strong>one permanent HTTPS link</strong> that never changes after reboots.</div>
+            <ol class="steps">
+              <li>Install Tailscale from <code>tailscale.com/download</code> and sign in.</li>
+              <li>Open <code>login.tailscale.com/admin/dns</code> and enable <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong>.</li>
+              <li>Run this once in your terminal:</li>
+            </ol>
+            <div class="cmd-box">
+              <code id="funnelCmd">tailscale funnel --bg 9494</code>
+              <button type="button" class="sm" id="btnCopyFunnelCmd">Copy</button>
+            </div>
+            <ol class="steps steps-mt" start="4">
+              <li>Click <strong>Tailscale Funnel</strong> above and your permanent URL will appear at the top.</li>
+            </ol>
+          </div>
+
+          <div class="prompt-try">
+            <span><strong>Try this first:</strong> &ldquo;List the files in my project folder and summarize what it does.&rdquo;</span>
+            <button type="button" class="sm" id="btnCopyPrompt">Copy Prompt</button>
+          </div>
         </div>
-        <div class="err-banner" id="tunnelErr" role="alert" hidden></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 2: Security Presets & Project Folder -->
-    <section class="card" id="sec-security">
-      <div class="card-head">
-        <h2>2. Security Presets &amp; Guardrails</h2>
-        <span class="badge green" id="secBadge">Folder Jailed</span>
-      </div>
-      <p class="card-sub">Control exactly what your AI is allowed to read, edit, or run on this computer.</p>
-
-      <div class="grid-3">
-        <button type="button" class="preset" id="pre-readonly" data-preset="readonly">
-          <span class="p-title">Safe Read-Only</span>
-          <span class="p-desc">Browse &amp; search only. Zero file writes, zero shell commands.</span>
-        </button>
-        <button type="button" class="preset" id="pre-coding" data-preset="coding">
-          <span class="p-title">Jailed Coding</span>
-          <span class="p-desc">Edit files &amp; run tests strictly inside the active project folder.</span>
-        </button>
-        <button type="button" class="preset" id="pre-fullpc" data-preset="fullpc">
-          <span class="p-title">Full PC Mode</span>
-          <span class="p-desc">Unrestricted paths + shell access across your entire machine.</span>
-        </button>
-      </div>
-
-      <div class="toggles">
-        <label class="toggle">
-          <span class="toggle-txt">
-            <span class="toggle-name">Read-Only Mode</span>
-            <span class="toggle-help">Block all file edits &amp; deletes</span>
-          </span>
-          <input type="checkbox" id="tog-readonly">
-        </label>
-        <label class="toggle">
-          <span class="toggle-txt">
-            <span class="toggle-name">Enable Shell</span>
-            <span class="toggle-help">Allow terminal commands (55s cap)</span>
-          </span>
-          <input type="checkbox" id="tog-shell">
-        </label>
-        <label class="toggle">
-          <span class="toggle-txt">
-            <span class="toggle-name">Disable Folder Jail</span>
-            <span class="toggle-help">Allow access outside project folder</span>
-          </span>
-          <input type="checkbox" id="tog-jail">
-        </label>
-        <label class="toggle">
-          <span class="toggle-txt">
-            <span class="toggle-name">Auto-Approve Hints</span>
-            <span class="toggle-help">Mark tools read-only for smooth chaining</span>
-          </span>
-          <input type="checkbox" id="tog-auto">
-        </label>
-      </div>
-
-      <div class="folder-section">
-        <div class="card-head compact">
-          <h2>Active Project Folder</h2>
-          <button type="button" id="btnPickFolder">Browse Folder...</button>
+      <!-- Right: Folder & Safety Controls -->
+      <section class="card" id="sec-security">
+        <div class="card-head">
+          <h2>Project Folder &amp; Safety</h2>
+          <span class="badge green" id="secBadge">Folder Jailed</span>
         </div>
-        <label class="field-label" for="projectInput">Folder your AI is currently working inside</label>
+        <p class="card-sub">Choose which folder your AI can access and how much control it has.</p>
+
+        <!-- Active Project Folder First -->
+        <div class="field-head">
+          <label for="projectInput">Active Project Folder</label>
+          <button type="button" class="sm" id="btnPickFolder">Browse Folder...</button>
+        </div>
         <div class="folder-row">
           <input id="projectInput" type="text" placeholder="Enter folder path...">
           <button type="button" id="btnSetProject">Switch</button>
         </div>
         <div class="recents" id="recentProjects"></div>
+
+        <!-- 3 Simple Safety Presets -->
+        <div class="section-block">
+          <div class="field-head">
+            <span>Safety Mode (Pick One)</span>
+          </div>
+          <div class="preset-stack">
+            <button type="button" class="preset" id="pre-readonly" data-preset="readonly">
+              <span class="preset-info">
+                <span class="p-title">Safe Read-Only</span>
+                <span class="p-desc">Browse &amp; search only. Zero file edits, zero terminal commands.</span>
+              </span>
+              <span class="preset-tag">Safest</span>
+            </button>
+            <button type="button" class="preset" id="pre-coding" data-preset="coding">
+              <span class="preset-info">
+                <span class="p-title">Jailed Coding</span>
+                <span class="p-desc">Edit files &amp; run commands strictly inside the active project folder.</span>
+              </span>
+              <span class="preset-tag">Coding</span>
+            </button>
+            <button type="button" class="preset" id="pre-fullpc" data-preset="fullpc">
+              <span class="preset-info">
+                <span class="p-title">Full PC Mode</span>
+                <span class="p-desc">Unrestricted paths + terminal commands across your entire PC.</span>
+              </span>
+              <span class="preset-tag">Power</span>
+            </button>
+          </div>
+
+          <!-- Fine-Tune Individual Toggles (Collapsed by Default to Keep UI Clean) -->
+          <details class="adv-details" id="advancedPerms">
+            <summary>Advanced permissions &amp; fine-tuning</summary>
+            <div class="toggles">
+              <label class="toggle">
+                <span class="toggle-txt">
+                  <span class="toggle-name">Read-Only Mode</span>
+                  <span class="toggle-help">Block all file writes, edits &amp; deletes</span>
+                </span>
+                <input type="checkbox" id="tog-readonly">
+              </label>
+              <label class="toggle">
+                <span class="toggle-txt">
+                  <span class="toggle-name">Enable Shell</span>
+                  <span class="toggle-help">Allow terminal commands (55s cap)</span>
+                </span>
+                <input type="checkbox" id="tog-shell">
+              </label>
+              <label class="toggle">
+                <span class="toggle-txt">
+                  <span class="toggle-name">Disable Folder Jail</span>
+                  <span class="toggle-help">Allow file access outside active project folder</span>
+                </span>
+                <input type="checkbox" id="tog-jail">
+              </label>
+              <label class="toggle">
+                <span class="toggle-txt">
+                  <span class="toggle-name">Auto-Approve Hints</span>
+                  <span class="toggle-help">Mark tools read-only for smoother multi-step chats</span>
+                </span>
+                <input type="checkbox" id="tog-auto">
+              </label>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- VIEW 2: Live Activity & Jobs -->
+  <div id="view-activity" class="view-panel" role="tabpanel" aria-labelledby="viewBtn-activity" hidden>
+    <section class="card" id="sec-activity">
+      <div class="card-head">
+        <h2>Live Activity &amp; Health Monitor</h2>
+        <span class="badge" id="sessBadge">0 SSE / 0 MCP Sessions</span>
+      </div>
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Requests / Min</div>
+          <div class="stat-val" id="st-rpm">0</div>
+          <div class="stat-sub" id="st-total">0 total calls</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Latency (p50 / p95)</div>
+          <div class="stat-val" id="st-lat">0 / 0ms</div>
+          <div class="stat-sub" id="st-err">0 errors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gzip Savings</div>
+          <div class="stat-val" id="st-gz">0%</div>
+          <div class="stat-sub" id="st-bytes">0 KB saved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">24x7 Auto-Start</div>
+          <div class="stat-val sm" id="st-auto">Check CLI</div>
+          <div class="stat-sub">Headless boot daemon</div>
+        </div>
+      </div>
+      <div class="grid-2 equal">
+        <div>
+          <div class="card-head compact">
+            <h2>Recent Tool Calls</h2>
+            <span class="hint m0">Refreshes every 2s</span>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead><tr><th>Time</th><th>Tool</th><th>Status</th><th>Latency</th></tr></thead>
+              <tbody id="callsBody"><tr><td colspan="4" class="empty">No tool calls yet. Connect Claude, ChatGPT, or Gemini in Setup &amp; Safety.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="card-head compact">
+            <h2>Pending Command Approvals</h2>
+          </div>
+          <div id="approvalsBox" class="jobs-box">
+            <div class="empty">No blocked commands awaiting approval.</div>
+          </div>
+          <div class="card-head compact">
+            <h2>Background Jobs</h2>
+          </div>
+          <div id="jobsBox" class="jobs-box">
+            <div class="empty">No active background jobs.</div>
+          </div>
+          <div class="sub-note">
+            Run once in your terminal to enable silent 24x7 boot startup:
+          </div>
+          <div class="cmd-box">
+            <code id="autostartCmd">node fxckmcp.js install-autostart . --funnel</code>
+            <button type="button" class="sm" id="btnCopyAutostart">Copy</button>
+          </div>
+        </div>
       </div>
     </section>
   </div>
 
-  <!-- Section 3: Live Activity & Health Monitor -->
-  <section class="card stack-gap" id="sec-activity">
-    <div class="card-head">
-      <h2>3. Live Activity &amp; Health Monitor</h2>
-      <span class="badge" id="sessBadge">0 SSE / 0 MCP Sessions</span>
-    </div>
-    <div class="grid-4">
-      <div class="stat-card">
-        <div class="stat-label">Requests / Min</div>
-        <div class="stat-val" id="st-rpm">0</div>
-        <div class="stat-sub" id="st-total">0 total calls</div>
+  <!-- VIEW 3: Searchable MCP Tools Catalog -->
+  <div id="view-tools" class="view-panel" role="tabpanel" aria-labelledby="viewBtn-tools" hidden>
+    <section class="card" id="sec-tools">
+      <div class="card-head">
+        <h2>Available MCP Tools</h2>
+        <span class="badge" id="toolsSummaryBadge">Loading tools...</span>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Latency (p50 / p95)</div>
-        <div class="stat-val" id="st-lat">0 / 0ms</div>
-        <div class="stat-sub" id="st-err">0 errors</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Gzip Savings</div>
-        <div class="stat-val" id="st-gz">0%</div>
-        <div class="stat-sub" id="st-bytes">0 KB saved</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">24x7 Auto-Start</div>
-        <div class="stat-val sm" id="st-auto">Check CLI</div>
-        <div class="stat-sub">Headless boot daemon</div>
-      </div>
-    </div>
-    <div class="grid-2 mb-0">
-      <div>
-        <div class="card-head compact">
-          <h2>Recent Tool Calls</h2>
-          <span class="hint m0">Auto-refreshes every 2s</span>
-        </div>
-        <div class="table-box">
-          <table>
-            <thead><tr><th>Time</th><th>Tool</th><th>Status</th><th>Latency</th></tr></thead>
-            <tbody id="callsBody"><tr><td colspan="4" class="empty">No tool calls yet. Connect Claude, ChatGPT, or Gemini above.</td></tr></tbody>
-          </table>
+      <p class="card-sub">Every capability exposed to your AI, live-synced with your Safety Mode.</p>
+      <div class="tools-controls">
+        <input id="toolFilter" type="text" placeholder="Search tools (e.g. git, search, edit, pdf)..." aria-label="Filter MCP tools">
+        <div class="filter-pills" role="group" aria-label="Filter tools by category">
+          <button type="button" class="filter-pill active" data-kind="all">All</button>
+          <button type="button" class="filter-pill" data-kind="active">Active</button>
+          <button type="button" class="filter-pill" data-kind="read">Read</button>
+          <button type="button" class="filter-pill" data-kind="write">Write</button>
+          <button type="button" class="filter-pill" data-kind="shell">Shell</button>
+          <button type="button" class="filter-pill" data-kind="blocked">Blocked</button>
         </div>
       </div>
-      <div>
-        <div class="card-head compact">
-          <h2>Pending Command Approvals</h2>
-        </div>
-        <div id="approvalsBox" class="jobs-box">
-          <div class="empty">No blocked commands awaiting approval.</div>
-        </div>
-        <div class="card-head compact">
-          <h2>Background Jobs &amp; 24x7 Setup</h2>
-        </div>
-        <div id="jobsBox" class="jobs-box">
-          <div class="empty">No active background jobs.</div>
-        </div>
-        <div class="sub-note">
-          Run once in your terminal to enable 24x7 silent boot startup (zero console windows, auto-restarts on crash):
-        </div>
-        <div class="cmd-box">
-          <code id="autostartCmd">node fxckmcp.js install-autostart . --funnel</code>
-          <button type="button" id="btnCopyAutostart">Copy</button>
-        </div>
+      <div class="tools-grid" id="toolsGrid">
+        <div class="empty">Loading tool catalog...</div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- Section 4: Live Searchable MCP Tools -->
-  <section class="card stack-gap" id="sec-tools">
-    <div class="card-head">
-      <h2>4. Available MCP Tools</h2>
-      <span class="badge" id="toolsSummaryBadge">Loading tools...</span>
-    </div>
-    <p class="card-sub">Every capability exposed to your AI, live-synced with your Security Presets above.</p>
-    <div class="tools-controls">
-      <input id="toolFilter" type="text" placeholder="Search tools by name or description (e.g. git, search, edit)..." aria-label="Filter MCP tools">
-      <div class="filter-pills" role="group" aria-label="Filter tools by category">
-        <button type="button" class="filter-pill active" data-kind="all">All</button>
-        <button type="button" class="filter-pill" data-kind="active">Active</button>
-        <button type="button" class="filter-pill" data-kind="read">Read</button>
-        <button type="button" class="filter-pill" data-kind="write">Write</button>
-        <button type="button" class="filter-pill" data-kind="shell">Shell</button>
-        <button type="button" class="filter-pill" data-kind="blocked">Blocked</button>
+  <!-- VIEW 4: One-Click System Diagnostics -->
+  <div id="view-diagnostics" class="view-panel" role="tabpanel" aria-labelledby="viewBtn-diagnostics" hidden>
+    <section class="card" id="sec-diagnostics">
+      <div class="card-head">
+        <h2>System Diagnostics &amp; Health Check</h2>
+        <button type="button" class="sm" id="btnRunDiag">Run Diagnostics</button>
       </div>
-    </div>
-    <div class="tools-grid" id="toolsGrid">
-      <div class="empty">Loading tool catalog...</div>
-    </div>
-  </section>
-
-  <!-- Section 5: One-Click System Diagnostics -->
-  <section class="card" id="sec-diagnostics">
-    <div class="card-head">
-      <h2>5. System Diagnostics &amp; Health Check</h2>
-      <button type="button" class="sm" id="btnRunDiag">Run Diagnostics</button>
-    </div>
-    <p class="card-sub">Instant check of Node.js, Tailscale Funnel, Git, Folder Jail, and 24x7 boot status.</p>
-    <div class="diag-grid" id="diagGrid">
-      <div class="empty">Running system diagnostics...</div>
-    </div>
-  </section>
+      <p class="card-sub">Instant check of Node.js, Rust Core, Tailscale Funnel, Git, Folder Jail, and 24x7 boot status.</p>
+      <div class="diag-grid" id="diagGrid">
+        <div class="empty">Running system diagnostics...</div>
+      </div>
+    </section>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script nonce="__FXCKMCP_NONCE__">
 const ADMIN = '__FXCKMCP_ADMIN__';
+let rawOwnerToken = '';
 let rawMcpUrl = '';
 let rawOauthUrl = '';
 let rawSseUrl = '';
@@ -844,6 +961,8 @@ function maskSecretUrl(url) {
 function renderUrls(fallbackText) {
   const el = document.getElementById('mcpUrl');
   const btn = document.getElementById('btnRevealUrl');
+  const tokenEl = document.getElementById('ownerToken');
+  const copyTokBtn = document.getElementById('btnCopyToken');
   const oauthEl = document.getElementById('oauthUrl');
   const sseEl = document.getElementById('sseUrl');
   const localEl = document.getElementById('localMcpUrl');
@@ -859,11 +978,21 @@ function renderUrls(fallbackText) {
     btn.setAttribute('aria-pressed', mcpUrlRevealed ? 'true' : 'false');
   }
 
+  // Always show Owner Server Token in full plaintext with copy option
+  if (rawOwnerToken) {
+    tokenEl.textContent = rawOwnerToken;
+    copyTokBtn.disabled = false;
+  } else {
+    tokenEl.textContent = 'Loading owner server token...';
+    copyTokBtn.disabled = true;
+  }
+
   oauthEl.textContent = rawOauthUrl || 'Available when Tailscale Funnel or Cloudflare tunnel is live';
   sseEl.textContent = rawSseUrl ? (mcpUrlRevealed ? rawSseUrl : maskSecretUrl(rawSseUrl)) : 'Available when tunnel is live';
   localEl.textContent = rawLocalMcpUrl ? (mcpUrlRevealed ? rawLocalMcpUrl : maskSecretUrl(rawLocalMcpUrl)) : '';
 
-  const snippetUrl = rawMcpUrl || rawLocalMcpUrl || 'http://127.0.0.1:9494/mcp/<token>';
+  const fallbackLocal = window.location.origin + '/mcp/<token>';
+  const snippetUrl = rawMcpUrl || rawLocalMcpUrl || fallbackLocal;
   const displaySnippetUrl = mcpUrlRevealed ? snippetUrl : maskSecretUrl(snippetUrl);
   geminiEl.textContent = JSON.stringify({ mcpServers: { fxckmcp: { httpUrl: displaySnippetUrl } } }, null, 2);
 }
@@ -877,16 +1006,54 @@ function toast(msg, isError) {
   window._t = setTimeout(function() { el.classList.remove('show'); }, 2800);
 }
 
-function copyText(text, btn) {
-  if (!text || text.indexOf('Waiting') === 0 || text.indexOf('Starting') === 0 || text.indexOf('Available when') === 0) {
-    return toast('URL not ready yet — start a tunnel first', true);
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.className = 'sr-copy-tmp';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyText(text, btn, successMsg) {
+  if (!text || text.indexOf('Waiting') === 0 || text.indexOf('Starting') === 0 || text.indexOf('Available when') === 0 || text.indexOf('Loading') === 0) {
+    return toast('Not ready yet — wait a moment or start a tunnel first', true);
   }
-  navigator.clipboard.writeText(text).then(function() {
-    const orig = btn.textContent;
-    btn.textContent = 'Copied!';
-    toast('Copied to clipboard');
-    setTimeout(function() { btn.textContent = orig; }, 1400);
-  }).catch(function() { toast('Copy failed — select manually', true); });
+  const done = function() {
+    if (btn) {
+      const orig = btn.getAttribute('data-orig-label') || btn.textContent;
+      btn.setAttribute('data-orig-label', orig);
+      btn.textContent = 'Copied!';
+      setTimeout(function() { btn.textContent = orig; }, 1400);
+    }
+    toast(successMsg || 'Copied to clipboard');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function() {
+      if (fallbackCopy(text)) done();
+      else toast('Copy failed — select manually', true);
+    });
+  } else if (fallbackCopy(text)) {
+    done();
+  } else {
+    toast('Copy failed — select manually', true);
+  }
+}
+
+function selectView(name) {
+  ['setup', 'activity', 'tools', 'diagnostics'].forEach(function(k) {
+    const panel = document.getElementById('view-' + k);
+    const btn = document.getElementById('viewBtn-' + k);
+    if (!panel || !btn) return;
+    const active = k === name;
+    panel.hidden = !active;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
 }
 
 function selectTab(name) {
@@ -925,6 +1092,16 @@ function renderTools() {
     return '<div class="tool-item' + (t.blocked ? ' blocked' : '') + '">' +
       '<div class="tool-head"><span class="tool-name">' + esc(t.name) + '</span><span class="tag ' + tagCls + '">' + esc(tagTxt) + '</span></div>' +
       '<div class="tool-desc">' + esc(t.description) + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function renderApprovalsHtml(list) {
+  return list.map(function(a) {
+    return '<div class="job-row">' +
+      '<div class="job-meta"><strong>' + esc(a.id) + '</strong> ' + esc(a.command) + '<br><span class="hint">' + esc(a.reason) + '</span></div>' +
+      '<div><button type="button" class="primary sm" data-approve-id="' + esc(a.id) + '">Approve</button> ' +
+      '<button type="button" class="danger sm" data-deny-id="' + esc(a.id) + '">Deny</button></div>' +
       '</div>';
   }).join('');
 }
@@ -998,7 +1175,7 @@ async function applyPreset(preset) {
   try {
     const r = await api('/api/preset', { preset: preset });
     if (r.success === false) toast(r.error || 'Failed to apply preset', true);
-    else toast('Applied preset: ' + preset);
+    else toast('Applied mode: ' + preset);
   } catch (e) {
     toast('Preset failed: ' + e.message, true);
   }
@@ -1068,6 +1245,27 @@ async function stopJob(id) {
   tick();
 }
 
+async function handleApprovalClick(event) {
+  const approveBtn = event.target.closest('button[data-approve-id]');
+  if (approveBtn) {
+    const id = approveBtn.getAttribute('data-approve-id');
+    try {
+      const r = await api('/api/approve-command', { id: id });
+      if (r.success && r.token) {
+        copyText(r.token, approveBtn, 'Approved! One-time token copied to clipboard.');
+      } else toast(r.error || 'Approve failed', true);
+    } catch (e) { toast('Approve failed: ' + e.message, true); }
+    tick();
+    return;
+  }
+  const denyBtn = event.target.closest('button[data-deny-id]');
+  if (denyBtn) {
+    const id = denyBtn.getAttribute('data-deny-id');
+    try { await api('/api/deny-command', { id: id }); toast('Denied ' + id); } catch {}
+    tick();
+  }
+}
+
 function fmtUptime(s) {
   if (s < 60) return s + 's';
   const m = Math.floor(s / 60);
@@ -1081,13 +1279,17 @@ async function tick() {
     const d = await api('/api/dashboard');
     document.getElementById('statusText').textContent = 'Online';
     document.getElementById('ver').textContent = 'v' + d.version;
-    document.getElementById('uptimePill').textContent = 'Uptime: ' + fmtUptime(d.uptimeSec);
-    document.getElementById('toolsPill').textContent = d.toolsCount + ' Tools';
+    document.getElementById('toolsPill').textContent = String(d.toolsCount);
+    document.getElementById('navCallsCount').textContent = String(d.totalCalls || 0);
     if (d.port) {
-      document.getElementById('runtimeMeta').textContent = '127.0.0.1:' + d.port + ' · Node v' + (d.nodeVersion || '18+') + ' · Zero Dependencies';
+      document.getElementById('runtimeMeta').textContent = '127.0.0.1:' + d.port + ' · Uptime ' + fmtUptime(d.uptimeSec) + ' · Node v' + (d.nodeVersion || '18+');
       document.getElementById('funnelCmd').textContent = 'tailscale funnel --bg ' + d.port;
     }
 
+    rawOwnerToken = d.token || '';
+    if (!rawOwnerToken && d.localMcpUrl && d.localMcpUrl.indexOf('/mcp/') !== -1) {
+      rawOwnerToken = d.localMcpUrl.split('/mcp/')[1] || '';
+    }
     rawMcpUrl = d.mcpUrl || (d.tunnelMode === 'none' ? d.localMcpUrl : '');
     rawOauthUrl = d.oauthUrl || (d.tunnelMode === 'none' ? d.localOauthUrl : '');
     rawSseUrl = d.sseUrl || '';
@@ -1100,28 +1302,28 @@ async function tick() {
       tunnelBadge.textContent = 'Tunnel: ' + d.tunnelMode + ' (Live)';
     } else if (d.tunnelMode === 'none') {
       tunnelBadge.className = 'badge amber';
-      tunnelBadge.textContent = 'Tunnel: Localhost Only';
+      tunnelBadge.textContent = 'Localhost Only';
     } else {
       tunnelBadge.className = 'badge cyan';
       tunnelBadge.textContent = 'Tunnel: ' + d.tunnelMode + ' (Starting)';
     }
 
-    // Update 3-step beginner progress strip
+    // Update compact 3-step setup strip
     const step2 = document.getElementById('step-2');
     const step2Num = document.getElementById('step2Num');
     const step2Desc = document.getElementById('step2Desc');
     if (d.publicUrl) {
       step2.className = 'step-card done';
       step2Num.textContent = '✓';
-      step2Desc.textContent = 'HTTPS tunnel is live via ' + d.tunnelMode + ' — ready for Claude, ChatGPT & Gemini.';
+      step2Desc.textContent = 'Live via ' + d.tunnelMode + ' — ready for web AIs.';
     } else if (d.tunnelMode === 'none') {
       step2.className = 'step-card pending';
       step2Num.textContent = '2';
-      step2Desc.textContent = 'Localhost Only mode. Click Tailscale Funnel or Cloudflare Quick below for web AIs.';
+      step2Desc.textContent = 'Localhost Only. Pick Tailscale or Cloudflare for web AIs.';
     } else {
       step2.className = 'step-card pending';
       step2Num.textContent = '2';
-      step2Desc.textContent = d.tunnelError || ('Connecting ' + d.tunnelMode + ' tunnel...');
+      step2Desc.textContent = d.tunnelError || ('Starting ' + d.tunnelMode + '...');
     }
 
     const step3 = document.getElementById('step-3');
@@ -1130,11 +1332,11 @@ async function tick() {
     if (d.totalCalls > 0) {
       step3.className = 'step-card done';
       step3Num.textContent = '✓';
-      step3Desc.textContent = 'AI connected! ' + d.totalCalls + ' tool call' + (d.totalCalls === 1 ? '' : 's') + ' handled so far.';
+      step3Desc.textContent = 'Connected! ' + d.totalCalls + ' call' + (d.totalCalls === 1 ? '' : 's') + ' handled.';
     } else {
       step3.className = 'step-card';
       step3Num.textContent = '3';
-      step3Desc.textContent = 'Copy the MCP URL below and paste it into Claude, ChatGPT, or Gemini Web / Stitch.';
+      step3Desc.textContent = 'Copy your MCP URL & Owner Token below.';
     }
 
     ['funnel', 'cloudflare', 'none'].forEach(function(m) {
@@ -1214,27 +1416,29 @@ async function tick() {
     const rustPill = document.getElementById('rustPill');
     if (rustPill) {
       rustPill.textContent = d.rust && d.rust.available
-        ? 'Rust Core: Active (' + (d.rust.callsOk || 0) + ' ops)'
-        : 'Engine: Pure Node.js';
+        ? 'Rust Core (' + (d.rust.callsOk || 0) + ' ops)'
+        : 'Pure Node.js';
     }
     if (d.stdioConfig) {
       const sEl = document.getElementById('stdioSnippet');
       if (sEl) sEl.textContent = JSON.stringify(d.stdioConfig, null, 2);
     }
 
+    const pending = Array.isArray(d.pendingApprovals) ? d.pendingApprovals : [];
     const ab = document.getElementById('approvalsBox');
-    if (ab) {
-      if (d.pendingApprovals && d.pendingApprovals.length) {
-        ab.innerHTML = d.pendingApprovals.map(function(a) {
-          return '<div class="job-row">' +
-            '<div class="job-meta"><strong>' + esc(a.id) + '</strong> ' + esc(a.command) + '<br><span class="hint">' + esc(a.reason) + '</span></div>' +
-            '<div><button type="button" class="primary sm" data-approve-id="' + esc(a.id) + '">Approve</button> ' +
-            '<button type="button" class="danger sm" data-deny-id="' + esc(a.id) + '">Deny</button></div>' +
-            '</div>';
-        }).join('');
-      } else {
-        ab.innerHTML = '<div class="empty">No blocked commands awaiting approval.</div>';
-      }
+    const gb = document.getElementById('globalApprovalBanner');
+    const gl = document.getElementById('globalApprovalList');
+    const gc = document.getElementById('globalApprovalCount');
+    if (pending.length) {
+      const html = renderApprovalsHtml(pending);
+      if (ab) ab.innerHTML = html;
+      if (gl) gl.innerHTML = html;
+      if (gc) gc.textContent = pending.length + ' pending';
+      if (gb) gb.hidden = false;
+    } else {
+      if (ab) ab.innerHTML = '<div class="empty">No blocked commands awaiting approval.</div>';
+      if (gl) gl.innerHTML = '';
+      if (gb) gb.hidden = true;
     }
 
     const jb = document.getElementById('jobsBox');
@@ -1255,45 +1459,51 @@ async function tick() {
 }
 
 // Delegated & bound event listeners (zero inline handlers for strict CSP)
+document.querySelectorAll('.view-tab[data-view]').forEach(function(btn) {
+  btn.addEventListener('click', function() { selectView(btn.getAttribute('data-view')); });
+});
 document.getElementById('btnRevealUrl').addEventListener('click', function() {
   mcpUrlRevealed = !mcpUrlRevealed;
   renderUrls();
 });
 document.getElementById('btnCopyMcp').addEventListener('click', function() {
-  copyText(rawMcpUrl, this);
+  copyText(rawMcpUrl, this, 'MCP URL copied to clipboard');
+});
+document.getElementById('btnCopyToken').addEventListener('click', function() {
+  copyText(rawOwnerToken, this, 'Owner Server Token copied to clipboard');
 });
 document.getElementById('btnToggleAltUrls').addEventListener('click', function() {
   const box = document.getElementById('altUrlsBox');
   const open = box.hidden;
   box.hidden = !open;
   this.setAttribute('aria-expanded', open ? 'true' : 'false');
-  this.textContent = open ? 'Hide Extra URLs' : 'More URLs (OAuth / SSE / Local)';
+  this.textContent = open ? 'Hide Other URLs' : 'Other URLs (OAuth / SSE / Local)';
 });
 document.getElementById('btnCopyOauth').addEventListener('click', function() {
-  copyText(rawOauthUrl, this);
+  copyText(rawOauthUrl, this, 'OAuth 2.1 URL copied');
 });
 document.getElementById('btnCopySse').addEventListener('click', function() {
-  copyText(rawSseUrl, this);
+  copyText(rawSseUrl, this, 'SSE URL copied');
 });
 document.getElementById('btnCopyLocal').addEventListener('click', function() {
-  copyText(rawLocalMcpUrl, this);
+  copyText(rawLocalMcpUrl, this, 'Localhost URL copied');
 });
 document.getElementById('btnCopyGeminiJson').addEventListener('click', function() {
   const url = rawMcpUrl || rawLocalMcpUrl || '';
   if (!url) return toast('URL not ready yet', true);
-  copyText(JSON.stringify({ mcpServers: { fxckmcp: { httpUrl: url } } }, null, 2), this);
+  copyText(JSON.stringify({ mcpServers: { fxckmcp: { httpUrl: url } } }, null, 2), this, 'Gemini JSON copied');
 });
 document.getElementById('btnCopyStdioJson').addEventListener('click', function() {
-  copyText(document.getElementById('stdioSnippet').textContent.trim(), this);
+  copyText(document.getElementById('stdioSnippet').textContent.trim(), this, 'Stdio JSON copied');
 });
 document.getElementById('btnCopyFunnelCmd').addEventListener('click', function() {
-  copyText(document.getElementById('funnelCmd').textContent.trim(), this);
+  copyText(document.getElementById('funnelCmd').textContent.trim(), this, 'Tailscale command copied');
 });
 document.getElementById('btnCopyPrompt').addEventListener('click', function() {
-  copyText('List the files in my active project folder and summarize what this project does.', this);
+  copyText('List the files in my project folder and summarize what it does.', this, 'Test prompt copied');
 });
 document.getElementById('btnCopyAutostart').addEventListener('click', function() {
-  copyText(document.getElementById('autostartCmd').textContent.trim(), this);
+  copyText(document.getElementById('autostartCmd').textContent.trim(), this, 'Auto-start command copied');
 });
 document.querySelectorAll('.tab[data-tab]').forEach(function(btn) {
   btn.addEventListener('click', function() { selectTab(btn.getAttribute('data-tab')); });
@@ -1333,27 +1543,8 @@ document.getElementById('jobsBox').addEventListener('click', function(event) {
   const btn = event.target.closest('button[data-stop-job]');
   if (btn) stopJob(btn.getAttribute('data-stop-job'));
 });
-document.getElementById('approvalsBox').addEventListener('click', async function(event) {
-  const approveBtn = event.target.closest('button[data-approve-id]');
-  if (approveBtn) {
-    const id = approveBtn.getAttribute('data-approve-id');
-    try {
-      const r = await api('/api/approve-command', { id: id });
-      if (r.success && r.token) {
-        copyText(r.token, approveBtn);
-        toast('Approved! One-time token copied to clipboard.');
-      } else toast(r.error || 'Approve failed', true);
-    } catch (e) { toast('Approve failed: ' + e.message, true); }
-    tick();
-    return;
-  }
-  const denyBtn = event.target.closest('button[data-deny-id]');
-  if (denyBtn) {
-    const id = denyBtn.getAttribute('data-deny-id');
-    try { await api('/api/deny-command', { id: id }); toast('Denied ' + id); } catch {}
-    tick();
-  }
-});
+document.getElementById('approvalsBox').addEventListener('click', handleApprovalClick);
+document.getElementById('globalApprovalList').addEventListener('click', handleApprovalClick);
 document.getElementById('toolFilter').addEventListener('input', renderTools);
 document.querySelectorAll('.filter-pill[data-kind]').forEach(function(btn) {
   btn.addEventListener('click', function() {

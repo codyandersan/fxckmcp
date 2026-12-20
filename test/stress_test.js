@@ -246,6 +246,7 @@ async function main() {
       assert(r.text.includes('Claude Web'));
       assert(r.text.includes('ChatGPT'));
       assert(r.text.includes('Gemini / CLI'));
+      assert(r.text.includes('Owner Server Token') && r.text.includes('id="ownerToken"') && r.text.includes('id="btnCopyToken"'), 'Dashboard should always display Owner Server Token with copy button');
       assert(r.text.includes('fmtLocalTime(') && !r.text.includes('c.ts.slice(11, 19)'), 'Dashboard should render call timestamps in local time');
       const m = r.text.match(/const ADMIN = '([0-9a-f]{64})'/);
       assert(m, 'Admin secret missing from dashboard HTML');
@@ -790,6 +791,7 @@ async function main() {
       const dash = await req('GET', '/api/dashboard', { headers: { 'x-fxckmcp-admin': adminSecret } });
       assert.strictEqual(dash.status, 200);
       assert.strictEqual(dash.json.port, PORT);
+      assert.strictEqual(dash.json.token, TOKEN, 'Dashboard API must expose owner server token on loopback');
       assert.strictEqual(dash.json.localOauthUrl, `http://127.0.0.1:${PORT}/mcp`);
       assert(dash.json.stdioConfig && dash.json.stdioConfig.mcpServers && dash.json.stdioConfig.mcpServers.fxckmcp, 'Dashboard missing stdioConfig');
     });
